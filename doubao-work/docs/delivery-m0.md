@@ -33,15 +33,16 @@ python3 -m http.server 8080        # 或任意静态服务器
 | 成员列表/详情 | ✅ 成员与任务来自后端 |
 | 派个活 | ✅ 创建走后端，成功后自动触发 execute；总监派发返回 child 子任务 |
 | 统计与联调 | ✅ 后端统计/排行/健康检查/数据源切换 |
-| 模型配置 | ⚠️ 只读展示（后端 v0.1 未开放模型/密钥配置接口） |
+| 模型配置 | ✅ 接真接口：测试连接（POST provider/test）/ 保存（PUT provider，Key 加密落库只回尾号）/ 清空（DELETE）/ 已存模型（GET models） |
 | 模式切换（live） | ✅ PATCH /settings（后端全局模式） |
 
-## 四、联调结论（2026-12-26，后端 commit db64d62b）
+## 四、联调结论（2026-12-26，后端最新 f27197a6 / main c8461a9）
 
-- Muse 后端 `npm test` 14/14 通过，`npm start` 于 :8787；
+- Muse 后端 `npm test` 14/14 通过，`npm start` 于 :8787（v0.1.0，演习模式）；
 - 前端经 live 模式完整跑通：直派（POST /tasks）→ execute → 审核通过 → completed；
 - 总监派发链路（child 子任务 → 总监审子任务 → 父任务汇总 → 总经理终审）后端已验证，前端审核人按提交对象自动切换；
-- 联调问题清单：无 P0 阻塞项（详见 docs/api-map.md §6）。
+- 模型配置页 live 已接 provider 真接口（test/PUT/DELETE/models），Key 加密落库只回尾号（处理 FB-007）；
+- 联调问题清单：无 P0 阻塞项（详见 docs/feedback.md 与 api-map.md §6）。
 
 ## 五、目录与分支约定
 

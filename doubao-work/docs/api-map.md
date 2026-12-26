@@ -32,7 +32,9 @@
 | 13 | `/api/v1/metrics/agents/ranking?mode=` | GET | `API.metrics.ranking(sortBy)` | 工作台排行 / 统计排行 |
 | 14 | `/api/v1/settings` | GET/PATCH | `API.settings.get()/patch()` | 模式切换（live） |
 | 15 | `/api/v1/agents/{id}` | GET | `API.agents.list()` 后本地取 | 成员详情（live 无单查接口，列表内定位） |
-| — | 模型配置/密钥下发 | 后端 v0.1 未开放 | `API.agents.providerTest/Save/Clear` 仅 mock | 模型配置页（live 只读展示） |
+| 16 | `/api/v1/agents/{id}/provider/test` | POST | `API.agents.providerTest(id,{baseUrl,apiKey})` | 模型配置页（测试连接，不保存） |
+| 17 | `/api/v1/agents/{id}/provider` | PUT/DELETE | `API.agents.providerSave/Clear(id)` | 模型配置页（保存/清空，Key 加密落库） |
+| 18 | `/api/v1/agents/{id}/models` | GET | `API.agents.models(id)` | 模型配置页（已存模型列表） |
 
 ## 3. 字段规范化（snake_case → 前端驼峰）
 
