@@ -1,0 +1,24 @@
+# WorkBuddy 目录自身的敏感/临时文件（不越界修改仓库根 .gitignore）
+
+# 环境与密钥
+.env
+.env.local
+*.pem
+*.key
+
+# 数据库与运行时数据
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+data/
+
+# 备份与日志
+backups/
+*.bak
+*.log
+
+# 依赖与构建产物
+node_modules/
+dist/
+build/

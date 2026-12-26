@@ -1,0 +1,25 @@
+services:
+  muse-agent-hq:
+    build:
+      context: .
+      dockerfile: workbuddy-work/deploy/Dockerfile
+    container_name: muse-agent-hq
+    env_file:
+      - muse-work/.env            # 本地文件，不入库；生产需含 AGENT_HQ_ADMIN_TOKEN / AGENT_HQ_SECRET_KEY
+    environment:
+      NODE_ENV: production
+      AGENT_HQ_DB: /app/data/agent-hq.sqlite
+    ports:
+      - "8787:8787"
+    volumes:
+      - agent-hq-data:/app/data   # 持久化 SQLite
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8787/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  agent-hq-data:
