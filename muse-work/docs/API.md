@@ -21,6 +21,7 @@
 | POST | `/api/v1/tasks/{id}/accept` `/start` `/submit` `/review` `/cancel` `/retry` | 生命周期（状态机校验） |
 | POST | `/api/v1/tasks/{id}/execute` | 按任务固化模式执行：演习=本地模拟；实战=默认拒绝（未启用） |
 | GET | `/api/v1/metrics/overview?mode=` | 今日派活 / 累计完成 / 待审核 / 排行（演习实战分开） |
+| GET | `/api/v1/metrics/agents/ranking?mode=` | 成员排行（overview 的 ranking 部分） |
 | GET | `/api/v1/settings` / PATCH | 全局模式（只影响新建任务） |
 
 错误码（稳定）：`AGENT_NOT_FOUND`、`TASK_NOT_FOUND`、`ILLEGAL_TRANSITION`、
