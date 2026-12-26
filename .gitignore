@@ -22,3 +22,16 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Muse Agent总部：密钥/数据/日志不入库（WorkBuddy ISSUES #1，Muse 总控实施）
+.env
+*.env
+!.env.example
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+data/
+backups/
+*.log
+node_modules/
+.agent-hq.pid
