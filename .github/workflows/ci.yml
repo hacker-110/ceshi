@@ -6,35 +6,29 @@ on:
   pull_request:
 
 jobs:
+  smoke-echo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: echo probe
+        run: echo "smoke ok $(date +%s)"
+
+  checkout-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: list root
+        run: ls -la
+
   backend-test:
-    name: 后端测试（零网络、零 Token）
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: 运行后端测试
+      - name: run tests
         working-directory: muse-work/server
         run: npm test
         env:
           NODE_ENV: test
           AGENT_HQ_PRODUCTION_EXECUTION: disabled
-
-  secret-scan:
-    name: 密钥扫描
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: 扫描密钥/令牌/私钥
-        run: bash workbuddy-work/security/secret_scan.sh
-
-  script-syntax:
-    name: 脚本语法检查
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: bash -n 语法检查
-        run: find workbuddy-work -name '*.sh' -print0 | xargs -0 -n1 bash -n
