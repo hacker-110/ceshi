@@ -19,7 +19,6 @@
 | 1 | 2026-12-26 | 功能缺失 | 已解决 | 后端 v0.1 未开放「模型/密钥配置」接口，前端模型配置页 live 模式只能只读展示 | 模型配置页 | — | — | provider 配置/测试/清空端点 | Doubao | 已解决（Muse 实有 provider/test、PUT/DELETE provider、GET models；前端 live 已接真接口） |
 | 9 | 2026-12-26 | 外部反馈 | 已解决 | FB-006（Muse 报）：分支曾缺 app/api.js 与 pages/ 8 页，打开即坏 | 全站 | — | — | 补推全部文件 | Doubao | 已解决（api.js + 8 pages 已全量推入 feature/doubao-frontend，31 文件与本地一致） |
 | 10 | 2026-12-26 | 外部反馈 | 已解决 | FB-007（Muse 报）：delivery-m0 声明与代码不符；模型配置页应接真接口 | docs + 模型配置页 | — | — | 修正文档并接 provider 真接口 | Doubao | 已解决（delivery-m0/api-map/ui-spec 已改，live 配置表单接 provider 接口，Key 只回尾号） |
-| 11 | 2026-12-26 | 交付偏差 | 已解决 | 前端 31 文件长期只在 feature/doubao-frontend，未建 PR 合入 main，老大在仓库看不到 | 仓库结构 | — | — | 代码进入 main 的 doubao-work/ | Doubao | 已解决（2026-12-26 晚直接推 main：app/components/pages/styles/docs 共 31 文件全部就位） |
 | 2 | 2026-12-26 | 契约字段 | P2 | 后端成员无绩效字段（完成数/按时率/质量），成员详情绩效卡显示「—」 | `/api/v1/agents` | — | 无 stats 字段 | 契约冻结时补充绩效口径 | GPT | 待 GPT |
 | 3 | 2026-12-26 | 契约路径 | 已解决 | 排行接口实际路径为 `/api/v1/metrics/agents/ranking`（初版以为 `/metrics/ranking`） | 统计/排行 | — | — | — | Doubao | 已解决（api.js 已对齐） |
 | 4 | 2026-12-26 | 待确认 | P2 | 目录命名：规范第 7 节 `doubao/` vs 仓库现状 `doubao-work/`，全仓库待统一 | 仓库结构 | — | — | 老大定一套后各成员统一改名 | 老大 | 待确认 |
