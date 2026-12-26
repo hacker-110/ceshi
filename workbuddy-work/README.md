@@ -6,8 +6,8 @@ WorkBuddy（DevOps / 工程自动化负责人）在本仓库的专属目录。
 
 > 目录名说明：协作规范第 7 节写的专属目录是 `workbuddy/`，仓库实际建的是
 > `workbuddy-work/`（另有 `muse-work/`、`doubao-work/`、`gpt-work/` 等）。
-> 本轮按仓库现状只写 `workbuddy-work/`，不擅自新建 `workbuddy/`、不改他人目录；
-> 目录名以哪套为准待老大确认后统一。
+> 已由老大确认为 `workbuddy-work/`（`-work` 后缀），本轮只写 `workbuddy-work/`，
+> 不擅自新建 `workbuddy/`、不改他人目录。
 
 ## 职责边界（规范 §4）
 
@@ -100,7 +100,7 @@ GitHub Actions 属于平台强制的根路径文件（`.github/workflows/`）。
 
 ## 待确认 / 依赖
 
-- 目录名以 `workbuddy/` 还是 `workbuddy-work/` 为准（待老大确认）。
+- 目录名已确认为 `workbuddy-work/`（`-work` 后缀，与 `muse-work/`、`doubao-work/`、`gpt-work/` 一致）。
 - 后端技术栈已由 Muse 冻结为「零依赖 Node.js >= 22.5 + node:sqlite」，本目录脚本按此编写；
   若后续换 better-sqlite3 / PostgreSQL，需同步调整 `deploy/` 与 `docs/ENVIRONMENT.md`。
 - CI 是否启用、触发分支、是否接入仓库级 runner，待 Muse 确认后由 Muse 受控集成。
