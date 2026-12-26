@@ -34,7 +34,7 @@
 | 任务详情 | `pages/task-detail.js` | 元信息、派发路径链、验收清单、子任务、提交版本（含审核回执）、调用与费用、事件时间线、状态操作（审核/退回/取消/重试） |
 | 成员列表 | `pages/members.js` | 部门选项卡、成员列表 |
 | 成员详情 | `pages/member-detail.js` | 岗位职责/技能、当前模型+换模型、负载与绩效、任务记录、API 配置入口、暂停/启用 |
-| 模型配置 | `pages/model-config.js` | 成员切换、Base URL/Key/协议、测试连接、模型选择、保存/清空、规则说明；live 接 Muse provider 真接口 |
+| 模型配置 | `pages/model-config.js` | 成员切换、Base URL/Key/协议、测试连接、模型选择、保存/清空、规则说明 |
 | 统计排行 | `pages/stats.js` | 演习/实战分区、指标卡、多维度排行（完成数/成功率/平均耗时） |
 
 ## 组件复用约定

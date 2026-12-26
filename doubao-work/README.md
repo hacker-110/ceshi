@@ -63,7 +63,7 @@ cd ../muse-work/server && npm start          # Muse 后端，默认 http://local
 | `#/tasks/:id` | 任务详情：派发路径 / 子任务 / 提交版本 / 审核 / 时间线 / 调用与费用 / 操作 |
 | `#/members` | 成员列表（按部门） |
 | `#/members/:id` | 成员详情：岗位 / 模型 / 负载 / 绩效 / 换模型 / API 配置入口 |
-| `#/model-config/:id` | 模型配置：Base URL / Key / 测试连接 / 模型列表 / 保存 / 清空（live 接 Muse provider 真接口） |
+| `#/model-config/:id` | 模型配置：Base URL / Key / 测试连接 / 模型列表 / 保存 / 清空（live 只读） |
 | `#/stats` | 统计与联调：数据源切换 / 健康检查 / 演习实战分区统计 / 多维度排行 |
 
 完整路由图见 `docs/routes.md`，组件清单见 `docs/components.md`，API 清单见 `docs/api-map.md`，
@@ -79,14 +79,14 @@ cd ../muse-work/server && npm start          # Muse 后端，默认 http://local
 
 ## 协作信息
 
-- 分支：`feature/doubao-frontend`（工作分支）；已按「所有动作在 GitHub 完成、代码不存本地」直接推送 `main`。
+- 分支：`feature/doubao-frontend` → PR 到 `main`（规范 §7.4）；只提交本目录内文件。
 - 提交人：Doubao（豆包）
 - 依赖：Muse 后端（`muse-work/server`，契约 v0.1 待 GPT 冻结后对齐）；WorkBuddy 部署与 CI。
 
 ## 已知待办（M1）
 
 - GPT 冻结 API 契约后对齐字段（当前为 Muse 临时契约 v0.1）。
-- 模型配置页多协议（OpenAI/Anthropic 兼容）完整校验与真实供应商调用（当前演习）。
+- 后端开放模型/密钥配置接口后，模型配置页从只读改为可写。
 - 真实 WebSocket/SSE 状态推送（当前详情页轮询刷新）。
 - 3D 工位场景（PRD §6.1 建议项，老大定版为 CSS 2D，待确认）。
 - 附件上传、登录鉴权、iPhone 真机测试。

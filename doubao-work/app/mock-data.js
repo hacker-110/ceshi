@@ -221,7 +221,7 @@ const MockData = (function () {
       status: "running", dueAt: null, createdAt: ago(26), startedAt: ago(22), completedAt: null,
       events: [
         { type: "created", text: "Muse 创建任务（总经理直派 → DeepSeek）", at: ago(26) },
-        { type: "accepted", text: "DeepSeek 已接单，派发人为总经理 Muse", at: ago(26) },
+        { type: "accepted", text: "DeepSeek 已接单，派发人为总经理 Muse", at: ago(23) },
         { type: "running", text: "DeepSeek 执行中（演习模式）", at: ago(22) },
       ],
       submissions: [], reviews: [],

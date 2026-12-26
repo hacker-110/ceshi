@@ -47,4 +47,4 @@ python3 -m http.server 8080        # 或任意静态服务器
 ## 五、目录与分支约定
 
 - 目录：`doubao-work/`（随仓库现状 `*-work` 风格；规范第 7 节 `doubao/` 待老大统一后改名）。
-- 分支：`feature/doubao-frontend` → 已直接推送 `main`（按规矩「所有动作在 GitHub 完成、代码不存本地」）；只改 `doubao-work/`，不动他人目录。
+- 分支：`feature/doubao-frontend` → PR 到 `main`；只改 `doubao-work/`，不动他人目录。
