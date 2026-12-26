@@ -1,0 +1,1 @@
+{"description":"Muse Agent 总部后端：组织、任务状态机、派发调度、演习/实战隔离、模型配置","engines":{"node":">=22.5"},"name":"muse-agent-hq-server","private":true,"scripts":{"start":"node src/index.mjs","test":"node --test tests/*.test.mjs"},"type":"module","version":"0.1.0"}
