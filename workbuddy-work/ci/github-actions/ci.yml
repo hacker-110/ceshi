@@ -1,0 +1,43 @@
+name: CI
+
+# 后端测试 + 密钥扫描 + ShellCheck（模板，待 Muse 审批后受控集成到 .github/workflows/）
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend-test:
+    name: 后端测试（零网络、零 Token）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 运行后端测试
+        working-directory: muse-work/server
+        run: npm test
+        env:
+          NODE_ENV: test
+          AGENT_HQ_PRODUCTION_EXECUTION: disabled
+
+  secret-scan:
+    name: 密钥扫描
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 扫描密钥/令牌/私钥
+        run: bash workbuddy-work/security/secret_scan.sh
+
+  shellcheck:
+    name: 脚本静态检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        uses: ludeeus/action-shellcheck@master
+        with:
+          scandir: './workbuddy-work'
