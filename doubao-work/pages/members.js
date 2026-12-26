@@ -1,40 +1,53 @@
 /* ============================================================
- * pages/members.js — 成员面板
- * 部门分组 + 成员卡片（状态/负载/模型），点击进成员详情
+ * pages/members.js — 成员列表（按部门分组）
+ * 数据源：mock 同步 / live 异步（Muse 后端 /api/v1/agents）。
  * ============================================================ */
 window.Pages = window.Pages || {};
 Pages.members = {
   render(root) {
-    Shell.setTitle("成员面板", true);
+    Shell.setTitle("团队成员", true);
     Shell.updateModeBanner();
     Shell.updateNav("members");
-    const S = Store;
-    const U = S.U;
     const st = Store.get();
+    const activeTab = Store.get().membersTab || "all";
 
-    const content = st.departments.map((d) => `
-      <div class="card">
-        <div class="card-hd"><h3>${U.esc(d.name)}</h3><span class="ph-sub">${S.agentsOfDept(d.id).filter((a) => a.status === "active").length} 在岗</span></div>
-        <div class="agent-grid">
-          ${S.agentsOfDept(d.id).map((a) => AgentCard.render(a)).join("")}
+    const draw = () => {
+      const tabs = [{ id: "all", name: "全部" }].concat(st.departments.map((d) => ({ id: d.id, name: d.name })));
+      const list = st.agents
+        .filter((a) => activeTab === "all" || a.departmentId === activeTab)
+        .map((a) => AgentCard.listItem(a))
+        .join("");
+
+      root.innerHTML = `
+        <div class="card" style="padding:10px">
+          <div class="seg">
+            ${tabs.map((t) => `<button data-tab="${t.id}" class="${t.id === activeTab ? "on" : ""}">${Store.U.esc(t.name)}</button>`).join("")}
+          </div>
         </div>
-      </div>`).join("");
+        <div class="page-hd"><h2>成员列表</h2><span class="ph-sub">点击查看详情</span></div>
+        <div class="list">${list || EmptyState.render("👥", "该部门暂无成员")}</div>
+      `;
 
-    root.innerHTML = `
-      <div class="page-hd">
-        <h2>成员面板</h2>
-        <span class="ph-sub">${st.agents.length} 位成员 · ${st.departments.length} 个部门</span>
-      </div>
-      ${content}
-    `;
+      root.querySelectorAll("[data-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          Store.set(Object.assign(Store.get(), { membersTab: btn.getAttribute("data-tab") }));
+          Pages.members.render(root);
+        });
+      });
+    };
 
-    /* 数据源说明（live 时成员数据来自后端 organization） */
-    if (API.isLive()) {
-      const hint = document.createElement("div");
-      hint.className = "hint";
-      hint.style.marginBottom = "12px";
-      hint.textContent = "已连接 Muse 后端：成员、部门与状态均来自后端 organization 接口。";
-      root.insertBefore(hint, root.firstChild);
+    if (API.isLive() && !st.agents.length) {
+      root.innerHTML = EmptyState.loading("从 Muse 后端加载成员…");
+      API.agents.list().then((r) => {
+        if (!r.success) {
+          root.innerHTML = EmptyState.render("🔌", "加载失败", r.error.message);
+          return;
+        }
+        Store.agents = r.data;
+        draw();
+      });
+    } else {
+      draw();
     }
   },
 };
