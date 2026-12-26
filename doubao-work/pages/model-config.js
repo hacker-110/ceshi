@@ -16,35 +16,143 @@ Pages.modelConfig = {
     const agent = S.agentById(params.id) || S.agentById("doubao");
     const cfg = st.providerConfigs[agent.id];
 
-    /* live：模型/密钥由 Muse 后端统一管理，前端只读展示 */
+    /* live：模型/密钥由 Muse 后端统一管理（生产密管），前端接真接口配置 */
     if (API.isLive()) {
-      root.innerHTML = `
+      renderLive();
+      return;
+    }
+
+    function renderLive() {
+      root.innerHTML = EmptyState.loading("从 Muse 后端加载模型配置…");
+      API.agents.models(agent.id).then((m) => {
+        if (!m.success) {
+          root.innerHTML = EmptyState.render("🔌", "加载失败", m.error.message);
+          return;
+        }
+        const cur = m.data;
+        const modelId = cur.defaultModel || agent.modelId;
+        root.innerHTML = `
         <div class="card">
           <div class="li-row1">
             <div class="avatar">${agent.avatar}</div>
             <div class="li-title">${U.esc(agent.displayName)}</div>
-            <span class="tag ${agent.modelId && agent.modelId !== "未配置模型" ? "s-completed" : "s-cancelled"}">${agent.modelId && agent.modelId !== "未配置模型" ? "已配置" : "未配置"}</span>
+            <span class="tag ${cur.configured ? "s-completed" : "s-cancelled"}">${cur.configured ? "已配置" : "未配置"}</span>
           </div>
-          <div class="li-row2" style="margin-top:6px">${U.esc(agent.roleTitle)} · 默认模型 ${U.esc(agent.modelId)}</div>
+          <div class="li-row2" style="margin-top:6px">${U.esc(agent.roleTitle)} · 默认模型 ${U.esc(modelId || "未配置")}${cur.keyTail ? `（Key 尾号 ${U.esc(cur.keyTail)}）` : ""}</div>
         </div>
+
         <div class="card">
-          <div class="card-hd"><h3>模型配置（Muse 后端管理）</h3></div>
-          <div class="kv"><span class="k">当前模型</span><span class="v">${U.esc(agent.modelId)}${agent.keyTail ? `（Key 尾号 ${U.esc(agent.keyTail)}）` : ""}</span></div>
-          <div class="hint" style="line-height:1.8">
-            · 已连接 Muse 后端：模型与 API Key 统一由后端保存（生产密管），前端不落 Key（PRD §11.6）。<br>
-            · 后端 v0.1 尚未开放「配置/更换模型」接口，此处为只读视图；配置入口后续由后端补齐后再开放。<br>
-            · 未配置模型的 Agent，实战模式不允许执行（PRD §4.1）；演习模式不受影响。
+          <div class="card-hd"><h3>API 配置（Muse 后端存储）</h3></div>
+          <div class="field"><label>API 地址（Base URL，仅 https）</label>
+            <input class="input" id="cfg-url" placeholder="https://api.example.com/v1" value="${cur.configured ? U.esc(cur.baseUrl) : ""}" />
+            <div class="hint">自定义地址仅允许 https；后端有 SSRF 防护（PRD §5.4）</div>
           </div>
+          <div class="field"><label>API Key</label>
+            <input class="input" id="cfg-key" type="password" placeholder="${cur.configured ? "已保存（" + U.esc(cur.keyTail) + "），留空沿用已存 Key" : "sk-..."}" autocomplete="off" />
+            <div class="hint">Key 仅在输入时短暂存在内存并直传 Muse 后端加密存储；不落 localStorage / URL / 前端日志，前端只回显尾号（PRD §5.4、§11.6）</div>
+          </div>
+          <div class="btn-row" style="margin-bottom:12px">
+            <button class="btn ghost" id="btn-test">🔌 测试连接</button>
+            <button class="btn" id="btn-save">保存配置</button>
+          </div>
+          ${cur.configured ? `<button class="btn danger" id="btn-clear">清空配置</button>` : ""}
+          <div id="test-result"></div>
         </div>
+
+        <div class="card">
+          <div class="card-hd"><h3>已保存模型列表</h3><span class="ph-sub">${cur.configured ? "当前默认：" + U.esc(modelId) : "未保存配置"}</span></div>
+          ${cur.models.length
+            ? cur.models.map((mm) => `<div class="pick-item ${mm === modelId ? "on" : ""}" data-sel-model="${U.esc(mm)}"><div class="pi-info"><div class="pi-name">${U.esc(mm)}${mm === modelId ? "（默认）" : ""}</div></div><div class="pi-radio"></div></div>`).join("")
+            : EmptyState.render("🧩", "暂无模型列表", "点「测试连接」拉取供应商模型列表")}
+          <div class="hint" style="margin-top:8px">更换默认模型：选中列表中的模型后点「保存配置」（Key 留空即沿用已存 Key），后端校验通过后生效，仅影响新任务。</div>
+        </div>
+
         <div class="card">
           <div class="card-hd"><h3>规则说明</h3></div>
           <div class="hint" style="line-height:1.8">
             · 测试连接：仅临时校验并拉取模型列表，<b>不保存</b> Key 与配置（PRD §5.2）。<br>
-            · Key 仅在输入时短暂存在内存，不写入 localStorage / URL / 日志（PRD §5.4）。<br>
-            · 清空配置：二次确认；历史调用记录保留。
+            · 保存配置：后端加密落库，前端只收到 Key 尾号；保存需选定默认模型。<br>
+            · 清空配置：二次确认；历史调用记录保留。<br>
+            · 未配置模型的 Agent，实战模式不允许执行（PRD §4.1）；演习模式不受影响。
           </div>
         </div>`;
-      return;
+
+        /* 当前选中的模型：已存列表选中 > 测试结果选中 > 当前默认 */
+        const selectedModel = () => {
+          const on = root.querySelector("[data-sel-model].on");
+          if (on) return on.getAttribute("data-sel-model");
+          const t = root.querySelector("[data-test-model].on");
+          return t ? t.getAttribute("data-test-model") : modelId;
+        };
+
+        root.querySelectorAll("[data-sel-model]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            root.querySelectorAll("[data-sel-model]").forEach((b) => b.classList.remove("on"));
+            btn.classList.add("on");
+          });
+        });
+
+        document.getElementById("btn-test").addEventListener("click", () => {
+          const box = document.getElementById("test-result");
+          box.innerHTML = `<div class="loading"><span class="spin"></span>正在测试连接（Muse 后端真实校验）…</div>`;
+          API.agents.providerTest(agent.id, {
+            baseUrl: document.getElementById("cfg-url").value,
+            apiKey: document.getElementById("cfg-key").value,
+          }).then((r) => {
+            if (!r.success) {
+              box.innerHTML = `<div class="review-block">测试失败：${U.esc(r.error.message)}</div>`;
+              Toast.show("测试连接失败：" + r.error.message, "err");
+              return;
+            }
+            box.innerHTML = `
+              <div class="precheck" style="margin:0 0 10px">✅ 连接成功 · 可用模型 ${r.data.models.length} 个<br>${U.esc(r.data.note)}</div>
+              <div class="chips">${r.data.models.map((mm) => `<button class="chip" data-test-model="${U.esc(mm)}">${U.esc(mm)}</button>`).join("")}</div>`;
+            box.querySelectorAll("[data-test-model]").forEach((chip) => {
+              chip.addEventListener("click", () => { chip.classList.toggle("on"); });
+            });
+            Toast.show("测试连接成功", "ok");
+          });
+        });
+
+        document.getElementById("btn-save").addEventListener("click", () => {
+          const url = document.getElementById("cfg-url").value.trim();
+          const key = document.getElementById("cfg-key").value;
+          const mid = selectedModel();
+          const testModels = Array.from(root.querySelectorAll("[data-test-model].on")).map((c) => c.getAttribute("data-test-model"));
+          if (!testModels[0] && (!mid || mid === "未配置模型")) {
+            Toast.show("请先点「测试连接」选择一个模型再保存（后端要求必须选定默认模型）", "warn");
+            return;
+          }
+          API.agents.providerSave(agent.id, {
+            baseUrl: url, apiKey: key,
+            modelId: testModels[0] || mid,
+            models: testModels.length ? testModels : (cur.models || []),
+          }).then((r) => {
+            if (r.success) {
+              Toast.show("配置已保存（Muse 后端）· Key 尾号 " + r.data.keyMasked, "ok");
+              renderLive();
+            } else {
+              Toast.show(r.error.message, "err");
+            }
+          });
+        });
+
+        if (document.getElementById("btn-clear")) {
+          document.getElementById("btn-clear").addEventListener("click", () => {
+            Modal.confirm({
+              title: "清空配置",
+              body: `确认清空 ${agent.displayName} 的 API 配置？清空后该成员在实战模式将无法执行，历史调用记录保留。`,
+              okLabel: "确认清空", danger: true,
+              onOk: () => {
+                API.agents.providerClear(agent.id).then((r) => {
+                  if (r.success) { Toast.show("配置已清空", "ok"); renderLive(); }
+                  else Toast.show(r.error.message, "err");
+                });
+              },
+            });
+          });
+        }
+      });
     }
 
     root.innerHTML = `

@@ -352,9 +352,16 @@ const API = (function () {
       return a ? Promise.resolve(ok(a)) : Promise.resolve(fail("AGENT_NOT_FOUND", "成员不存在"));
     },
     models(id) {
+      /* live：后端 GET /agents/{id}/models → {configured, base_url, key_tail, models[], model_id} */
       if (isLive()) return liveRequest("GET", ENDPOINTS.agentModels(id).path).then((r) => {
         if (!r.success) return r;
-        return ok({ models: r.data.models || [], defaultModel: r.data.default_model_id || null, configured: !!r.data.configured });
+        return ok({
+          models: r.data.models || [],
+          defaultModel: r.data.model_id || null,
+          configured: !!r.data.configured,
+          baseUrl: r.data.base_url || "",
+          keyTail: r.data.key_tail || "",
+        });
       });
       const a = S.agentById(id);
       if (!a) return Promise.resolve(fail("AGENT_NOT_FOUND", "成员不存在"));
@@ -363,12 +370,13 @@ const API = (function () {
       return Promise.resolve(ok({ providerName: a.providerName, models: list, defaultModel: cfg.modelId || a.modelId, configured: !!cfg.configured }));
     },
     providerTest(id, payload) {
+      /* live：POST /agents/{id}/provider/test → {base_url, models}（后端不返回延迟，仅临时校验不保存） */
       if (isLive()) return liveRequest("POST", ENDPOINTS.providerTest(id).path, { base_url: payload.baseUrl, api_key: payload.apiKey }).then((r) => {
         if (!r.success) return r;
         return ok({
-          ok: true, latencyMs: r.data.latency_ms != null ? r.data.latency_ms : null,
+          ok: true, latencyMs: null,
           models: r.data.models || [],
-          note: "来自 Muse 后端：测试连接仅临时校验，不保存配置（PRD §5.2）。",
+          note: "来自 Muse 后端：测试连接仅临时校验并拉取模型列表，不保存配置（PRD §5.2）。",
         });
       });
       const a = S.agentById(id);
@@ -385,12 +393,14 @@ const API = (function () {
       });
     },
     providerSave(id, payload) {
+      /* live：PUT /agents/{id}/provider → {agent_id, base_url, model_id, key_tail, models} */
       if (isLive()) return liveRequest("PUT", ENDPOINTS.providerSave(id).path, {
         base_url: payload.baseUrl, api_key: payload.apiKey, model_id: payload.modelId,
         provider_name: payload.providerName || "", models: payload.models || [],
       }).then((r) => {
         if (!r.success) return r;
-        return ok({ configured: true, keyMasked: r.data.key_tail || "****", version: r.data.version });
+        const out = { configured: true, keyMasked: r.data.key_tail || "****", modelId: r.data.model_id, baseUrl: r.data.base_url, models: r.data.models || [] };
+        return refreshOrg().then(() => ok(out));
       });
       const a = S.agentById(id);
       if (!a) return Promise.resolve(fail("AGENT_NOT_FOUND", "成员不存在"));
