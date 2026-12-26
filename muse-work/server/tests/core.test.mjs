@@ -215,3 +215,19 @@ test('HTTP: health, auth on writes, task loop over the wire', async () => {
     assert.equal(metrics.data.today_dispatched, 1);
   } finally { app.close(); }
 });
+
+test('CORS preflight for frontend dev server', async () => {
+  const app = createApp(fresh(), { ...env });
+  await new Promise(r => app.listen(0, r));
+  const base = `http://127.0.0.1:${app.address().port}`;
+  try {
+    const pre = await fetch(`${base}/api/v1/tasks`, {
+      method: 'OPTIONS',
+      headers: { Origin: 'http://localhost:5173', 'Access-Control-Request-Method': 'POST' },
+    });
+    assert.equal(pre.status, 204);
+    assert.equal(pre.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    const res = await fetch(`${base}/health`, { headers: { Origin: 'http://localhost:5173' } });
+    assert.equal(res.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+  } finally { app.close(); }
+});

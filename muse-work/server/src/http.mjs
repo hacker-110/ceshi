@@ -3,13 +3,29 @@ import { createServer } from 'node:http';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { ApiError, testConnection } from './providers.mjs';
 
-function send(res, status, body) {
+function corsHeaders(req, env) {
+  const origin = req.headers.origin;
+  if (!origin) return {};
+  const allowed = env.AGENT_HQ_CORS_ORIGIN;
+  // Dev default: reflect any origin so the frontend dev server can integrate.
+  // Production: only the explicitly configured origin.
+  const okOrigin = allowed ? (origin === allowed ? origin : null)
+    : (env.NODE_ENV === 'production' ? null : origin);
+  if (!okOrigin) return {};
+  return {
+    'Access-Control-Allow-Origin': okOrigin,
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Vary': 'Origin',
+  };
+}
+function send(req, res, env, status, body) {
   const text = JSON.stringify(body);
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders(req, env) });
   res.end(text);
 }
-const ok = (res, data, status = 200) => send(res, status, { success: true, data, error: null, request_id: randomUUID() });
-const fail = (res, e) => send(res, e.status || 500, {
+const okBody = (data) => ({ success: true, data, error: null, request_id: randomUUID() });
+const failBody = (e) => ({
   success: false, data: null,
   error: { code: e.code || 'INTERNAL_ERROR', message: e.status ? e.message : '服务器内部错误' },
   request_id: randomUUID(),
@@ -39,6 +55,8 @@ export function createApp(service, env = process.env) {
       const path = url.pathname.replace(/\/$/, '') || '/';
       const method = req.method;
       const seg = path.split('/').filter(Boolean); // ['api','v1',...]
+      const ok = (r, data, status = 200) => send(req, r, env, status, okBody(data));
+      if (method === 'OPTIONS') { res.writeHead(204, corsHeaders(req, env)); return res.end(); }
 
       if (path === '/health' && method === 'GET') {
         return ok(res, {
@@ -108,7 +126,7 @@ export function createApp(service, env = process.env) {
       throw new ApiError(404, 'NOT_FOUND', '接口不存在');
     } catch (e) {
       if (!e.status) console.error(e);
-      fail(res, e);
+      send(req, res, env, e.status || 500, failBody(e));
     }
   });
 }

@@ -4,8 +4,9 @@
 
 - [x] 读完根目录两份 md（PRD 1362 行 + 协作规范 631 行）
 - [x] M0/M1 后端骨架：数据库、状态机、三种派发、演习执行、健康检查、核心 API
-- [x] 自动化测试 13/13 通过（零网络、零 Token）
-- [ ] 推送到 GitHub `muse-work/`（分支 `feature/muse-server`，待合并）
+- [x] 自动化测试 14/14 通过（零网络、零 Token，含 CORS 预检）
+- [x] 联调准备：CORS + docs/INTEGRATION.md（给豆包前端）
+- [x] 推送到 GitHub `muse-work/` 并合并 PR #1 到 main
 - [ ] GPT 冻结 API 契约后对齐字段（当前为临时契约 v0.1，见 docs/API.md）
 - [ ] Doubao 前端接入、WorkBuddy CI/部署脚本（各在自己目录）
 - [ ] 集成进 Muse 空间正式运行（未动现有「Agent总部」正式数据）
