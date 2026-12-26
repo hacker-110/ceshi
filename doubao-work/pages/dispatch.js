@@ -6,7 +6,13 @@
  * ============================================================ */
 window.Pages = window.Pages || {};
 Pages.dispatch = {
-  state: { strategy: "direct", targetAgentId: null, batchDepts: {}, batchCount: 2 },
+  /* 交互状态直接挂组件顶层：render 与事件处理器统一通过 self.xxx 访问。
+     切勿再嵌一层 state，否则初值取不到（如 self.batchDepts 为 undefined），
+     切到「批量派发」渲染部门计数时会抛 Cannot read properties of undefined。 */
+  strategy: "direct",
+  targetAgentId: null,
+  batchDepts: {},
+  batchCount: 2,
 
   render(root) {
     Shell.setTitle("派个活", true);
