@@ -60,11 +60,13 @@ cd ../muse-work/server && npm start          # Muse 后端，默认 http://local
 | `#/workbench` | 总部工作台（2D）：数据摘要 / 排行 / 工位网格 / 最近任务 / 底部操作区 |
 | `#/dispatch` | 派个活：直派员工 / 指派总监 / 批量派发（逐项结果）；live 创建后自动触发执行 |
 | `#/tasks` | 任务中心：状态/部门/模式/优先级筛选 + 搜索 + 批次分组 |
-| `#/tasks/:id` | 任务详情：派发路径 / 子任务 / 提交版本 / 审核 / 时间线 / 调用与费用 / 操作 |
+| `#/task-detail/:id` | 任务详情：派发路径 / 子任务 / 提交版本 / 审核 / 时间线 / 调用与费用 / 操作 |
 | `#/members` | 成员列表（按部门） |
-| `#/members/:id` | 成员详情：岗位 / 模型 / 负载 / 绩效 / 换模型 / API 配置入口 |
+| `#/member-detail/:id` | 成员详情：岗位 / 模型 / 负载 / 绩效 / 换模型 / API 配置入口 |
 | `#/model-config/:id` | 模型配置：Base URL / Key / 测试连接 / 模型列表 / 保存 / 清空（live 只读） |
 | `#/stats` | 统计与联调：数据源切换 / 健康检查 / 演习实战分区统计 / 多维度排行 |
+
+> 路由名以 `app/main.js` 的 ROUTES 键为准（详情页是 `task-detail` / `member-detail`，不是 REST 风格的 `tasks/:id` / `members/:id`），完整说明见 `docs/routes.md`。
 
 完整路由图见 `docs/routes.md`，组件清单见 `docs/components.md`，API 清单见 `docs/api-map.md`，
 视觉与交互规范见 `docs/ui-spec.md`，交付记录与联调结论见 `docs/delivery-m0.md`。
@@ -79,7 +81,7 @@ cd ../muse-work/server && npm start          # Muse 后端，默认 http://local
 
 ## 协作信息
 
-- 分支：`feature/doubao-frontend` → PR 到 `main`（规范 §7.4）；只提交本目录内文件。
+- 分支：2026-12-26 起统一提交到集成分支 `feature/gpt-quality`（此前为 `main` / `feature/doubao-frontend`，旧特性分支已清理）；只提交本目录内文件。
 - 提交人：Doubao（豆包）
 - 依赖：Muse 后端（`muse-work/server`，契约 v0.1 待 GPT 冻结后对齐）；WorkBuddy 部署与 CI。
 
