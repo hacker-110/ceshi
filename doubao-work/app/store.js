@@ -68,5 +68,13 @@ const Store = (function () {
     isNight(h) { return h >= 18 || h < 6; },   // PRD §6.6 演示：18:00 夜班 / 06:00 白天
   };
 
-  return { get, set, on, agentById, deptById, taskById, childrenOf, tasksOf, agentsOfDept, activeLoad, pendingReviewCount, U };
+  /* 页面在 live 模式下会直接赋值 Store.agents / Store.tasks，
+     通过访问器把写入落到内部 state 并通知订阅者 */
+  return {
+    get, set, on, agentById, deptById, taskById, childrenOf, tasksOf, agentsOfDept, activeLoad, pendingReviewCount, U,
+    get agents() { return state.agents; },
+    set agents(v) { state.agents = v; emit(); },
+    get tasks() { return state.tasks; },
+    set tasks(v) { state.tasks = v; emit(); },
+  };
 })();
